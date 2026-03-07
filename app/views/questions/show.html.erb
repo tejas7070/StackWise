@@ -1,0 +1,212 @@
+<% content_for :title, "Showing question" %>
+
+<div class="max-w-3xl mx-auto">
+
+<% if notice.present? %> <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block">
+<%= notice %> </p>
+<% end %>
+
+  <!-- QUESTION -->
+
+  <div class="bg-white shadow rounded-lg p-6 mb-8">
+
+```
+<h1 class="text-3xl font-bold mb-4">
+  <%= @question.title %>
+</h1>
+
+<p class="text-gray-700 mb-4">
+  <%= @question.description %>
+</p>
+
+<p class="text-sm text-gray-500">
+  Asked by <%= @question.user.email %>
+</p>
+```
+
+  </div>
+
+  <!-- QUESTION ACTIONS -->
+
+  <div class="flex gap-3 mb-10">
+
+```
+<%= link_to "Back to questions",
+  questions_path,
+  class: "rounded-md px-4 py-2 bg-gray-200 hover:bg-gray-300" %>
+
+<% if @question.user == current_user %>
+
+  <%= link_to "Edit",
+    edit_question_path(@question),
+    class: "rounded-md px-4 py-2 bg-gray-200 hover:bg-gray-300" %>
+
+  <%= button_to "Delete",
+    @question,
+    method: :delete,
+    class: "rounded-md px-4 py-2 text-white bg-red-600 hover:bg-red-500",
+    data: { turbo_confirm: "Are you sure?" } %>
+
+<% end %>
+```
+
+  </div>
+
+  <!-- ANSWERS -->
+
+  <h2 class="text-2xl font-bold mb-4">
+    Answers
+  </h2>
+
+<% if @question.answers.any? %>
+
+```
+<% @question.answers.each do |answer| %>
+
+  <div class="<%= answer.accepted? ? 'bg-green-100 border border-green-400' : 'bg-gray-100' %> p-4 rounded-lg mb-4">
+
+    <p class="mb-3">
+      <%= answer.content %>
+    </p>
+
+    <p class="text-sm text-gray-600">
+      Answered by <%= answer.user.email %>
+    </p>
+
+    <p class="text-sm mt-1">
+      Status:
+      <span class="font-semibold">
+        <%= answer.status %>
+      </span>
+    </p>
+
+
+    <!-- LIKE -->
+    <div class="flex items-center gap-3 mt-3">
+
+      <span class="text-sm text-gray-600">
+        👍 <%= answer.likes.count %> Likes
+      </span>
+
+      <% liked = answer.likes.exists?(user: current_user) %>
+
+      <%= button_to "Like",
+        "/questions/#{@question.id}/answers/#{answer.id}/like",
+        method: :post,
+        class: liked ?
+          "bg-blue-600 text-white px-3 py-1 rounded" :
+          "bg-gray-200 px-3 py-1 rounded hover:bg-gray-300" %>
+
+    </div>
+
+
+    <!-- ACCEPT / REJECT -->
+    <% if @question.user == current_user %>
+
+      <div class="flex gap-2 mt-3">
+
+        <%= button_to "Accept",
+          accept_question_answer_path(@question, answer),
+          method: :patch,
+          class: "bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700" %>
+
+        <%= button_to "Reject",
+          reject_question_answer_path(@question, answer),
+          method: :patch,
+          class: "bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700" %>
+
+      </div>
+
+    <% end %>
+
+
+    <!-- COMMENTS -->
+    <div class="mt-4">
+
+      <% answer.comments.each do |comment| %>
+
+        <div class="text-sm bg-white p-2 rounded mb-2 flex justify-between">
+
+          <span>
+            <strong><%= comment.user.email %></strong>:
+            <%= comment.content %>
+          </span>
+
+          <% if comment.user == current_user %>
+
+            <%= button_to "Delete",
+              question_answer_comment_path(@question, answer, comment),
+              method: :delete,
+              class: "text-red-500 text-xs" %>
+
+          <% end %>
+
+        </div>
+
+      <% end %>
+
+    </div>
+
+
+    <!-- ADD COMMENT -->
+    <div class="mt-3">
+
+      <%= form_with(model: [@question, answer, Comment.new]) do |f| %>
+
+        <div class="flex gap-2">
+
+          <%= f.text_field :content,
+            placeholder: "Add comment...",
+            class: "border rounded px-2 py-1 w-full" %>
+
+          <%= f.submit "Reply",
+            class: "bg-gray-800 text-white px-3 py-1 rounded" %>
+
+        </div>
+
+      <% end %>
+
+    </div>
+
+  </div>
+
+<% end %>
+```
+
+<% else %>
+
+```
+<p class="text-gray-500 mb-6">
+  No answers yet.
+</p>
+```
+
+<% end %>
+
+  <!-- ADD ANSWER -->
+
+  <div class="mt-10">
+
+```
+<h3 class="text-xl font-semibold mb-3">
+  Your Answer
+</h3>
+
+<%= form_with(model: [@question, Answer.new]) do |f| %>
+
+  <div class="mb-4">
+    <%= f.text_area :content,
+        rows: 4,
+        class: "w-full border rounded-md p-3",
+        placeholder: "Write your answer..." %>
+  </div>
+
+  <%= f.submit "Post Answer",
+      class: "bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md" %>
+
+<% end %>
+```
+
+  </div>
+
+</div>
